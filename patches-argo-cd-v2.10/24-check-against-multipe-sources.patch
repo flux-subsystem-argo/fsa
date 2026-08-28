@@ -1,0 +1,19 @@
+diff --git a/server/application/application.go b/server/application/application.go
+index 5fb69b43d..b048ac88d 100644
+--- a/server/application/application.go
++++ b/server/application/application.go
+@@ -2038,9 +2038,11 @@ func (s *Server) resolveRevision(ctx context.Context, app *appv1.Application, sy
+                }
+        }
+
+-       if strings.HasPrefix(app.Spec.Source.RepoURL, "flux://") || strings.HasPrefix(app.Spec.Source.RepoURL, "oci://") {
+-               // Flux or OCI scheme are special cases
+-               return ambiguousRevision, ambiguousRevision, nil
++       if !app.Spec.HasMultipleSources() {
++               if strings.HasPrefix(app.Spec.Source.RepoURL, "flux://") || strings.HasPrefix(app.Spec.Source.RepoURL, "oci://") {
++                       // Flux or OCI scheme are special cases
++                       return ambiguousRevision, ambiguousRevision, nil
++               }
+        }
+
+        resolveRevisionResponse, err := repoClient.ResolveRevision(ctx, &apiclient.ResolveRevisionRequest{
